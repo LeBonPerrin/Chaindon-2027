@@ -1,4 +1,4 @@
-# Chaindion 2027
+# Chaindon 2027
 
 Appli d'organisation de la foire du HC Reconvilier : inscriptions, planning, tâches du comité, montage, rappels.
 
