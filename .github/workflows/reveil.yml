@@ -1,0 +1,15 @@
+# Interroge la base chaque jour pour limiter le risque de mise en pause du plan gratuit.
+name: Réveil de la base
+on:
+  schedule: [{cron: '23 4,11,18 * * *'}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          url=$(sed -n "s/.*url:'\([^']*\)'.*/\1/p" config.js); cle=$(sed -n "s/.*cle:'\([^']*\)'.*/\1/p" config.js)
+          case "$url" in https://*) ;; *) echo "Base pas encore reliée"; exit 0;; esac
+          curl -s -X POST "${url%/}/rest/v1/rpc/foire_charger" -H "apikey: $cle" -H 'Content-Type: application/json' -d '{"jeton":"reveil"}' | grep -q LIEN && echo "Base réveillée"
