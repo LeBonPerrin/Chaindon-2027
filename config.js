@@ -1,3 +1,3 @@
-// Les deux valeurs se trouvent dans Supabase (Project Settings). La clé « publishable » peut être publique.
+// Adresse et clé publique de la base Supabase. La clé « publishable » peut être visible de tous.
 // Ne jamais mettre ici une clé « secret » ou « service_role ».
-window.CHAINDION={url:'COLLE_ICI_URL',cle:'COLLE_ICI_CLE_PUBLISHABLE'};
+window.CHAINDION={url:'https://xedeculdddwandwwvqqt.supabase.co',cle:'sb_publishable_LbiLJCwwIjpdt7QbGCfdgA_z8m3TgPK'};
