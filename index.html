@@ -207,7 +207,7 @@ function render(){if(!ready.base||!ready.places||!ready.listes||!ready.postes)re
  $('main').innerHTML=Object.keys(gens()).length?V[v][1]():'<h1>Le planning est vide</h1><p>La liste des joueurs n’est pas encore chargée.</p>';
  let sh=0;for(const k of sel){const[r]=k.split('|');let x;try{x=R0(r)}catch{}if(x)sh+=x.h;else sel.delete(k)}$('bar').innerHTML=sel.size?`<button data-a="vider">Annuler</button><button class="go" data-a="valider">Je prends ${du(sh)}</button>`:'';
  const dd=document.querySelector('.days');if(dd)dd.scrollLeft=sx??dd.querySelector('[aria-pressed=true]')?.offsetLeft-60;const gg=document.querySelector('main .scroll');if(gg&&gx)gg.scrollLeft=gx;
- if(key)for(const e of document.querySelectorAll('main [data-a]'))if(JSON.stringify(e.dataset)==key){e.focus({preventScroll:true});break} if(G(moi)&&!ls.get('tuto-'+moi)&&!$('tuto').open&&!$('dlg').open)tuto(0)}
+ if(key)for(const e of document.querySelectorAll('main [data-a]'))if(JSON.stringify(e.dataset)==key){e.focus({preventScroll:true});break} if(aVoir()&&!$('tuto').open&&!$('dlg').open)tuto(0)}
 /* ---------- Fenêtres de saisie ---------- */
 const R0=id=>{const[s,i]=id.split('-');return ST.find(x=>x.id==s).R.find(r=>r.i==i)};
 const opt=(o,v)=>o.map(([k,t])=>`<option value="${esc(k)}"${k==v?' selected':''}>${esc(t)}</option>`).join('');
@@ -248,7 +248,7 @@ async function sauvePoste(c){const x=i=>$(i).value.trim(),L=c.rows;if(!L.length)
  const p={n:x('d-n'),c:x('d-c'),d,resp:x('d-resp'),t,f,m:$('d-m').checked,g:$('d-so').checked?'s':''};fin();await lock(async()=>{await db.doc('postes/'+id).set(p);postes={...postes,[id]:p};day=d;ls.set('day',d);build();
   const dbl=new Set();for(const r of ST.find(s=>s.id==id).R)for(const k of [...r.seats,...r.rav])if(places[k])for(const y of mesRows(places[k]))if(y.k!=k&&y.r.s.d*24+y.r.a<r.s.d*24+r.b&&r.s.d*24+r.a<y.r.s.d*24+y.r.b)dbl.add(nom(places[k]));
   toast(dbl.size?'Enregistré, mais ces personnes sont maintenant prises à deux endroits : '+[...dbl].join(', '):'Horaires enregistrés.')})}
-const fin=()=>{cur=null;$('dlg').close()};$('dlg').addEventListener('close',()=>{cur=null;if(G(moi)&&!ls.get('tuto-'+moi))render()});
+const fin=()=>{cur=null;$('dlg').close()};$('dlg').addEventListener('close',()=>{cur=null;if(aVoir())render()});
 const nid=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 $('dlg').addEventListener('submit',e=>{e.preventDefault();const c=cur,x=i=>$(i).value.trim();if(!c)return;if(!db){toast('Les données ne sont pas accessibles ici.');return}
  if(c.t=='placer'){const p=x('d-p'),v=x('d-v');if(!p)return toast('Personne de disponible sur cette tranche.');fin();lock(()=>prendre(p,R0(c.r),v))}
@@ -293,15 +293,15 @@ async function pdf(pap,sens,quoi){if(!window.jspdf)await charger('jspdf.js');
  const N=P.getNumberOfPages();for(let i=1;i<=N;i++){P.setPage(i);f(8);co('setTextColor','#555555');if(quoi=='g')P.text('Carré vide : à faire. Carré coché : fait. Colonnes turquoise : jours de la foire.',M,Hp-M+2*z);if(N>1)P.text(`Page ${i} sur ${N}`,W-M,Hp-M+2*z,{align:'right'})}
  await telecharger(`Chaindon-taches-comite-${pap.toUpperCase()}-${sens=='l'?'paysage':'portrait'}.pdf`,P.output('arraybuffer'),'application/pdf')}
 /* petit tuto de la première ouverture */
-let pas=0;function tuto(n){if(!G(moi))return;pas=n;const q=quota(),h=heures()[moi]||0,j=G(moi).g=='j',f=blocs(moi).length,E=[
+let pas=0;const dejaVu=new Set(),vuTuto=()=>{dejaVu.add(moi);ls.set('tuto-'+moi,1)},aVoir=()=>G(moi)&&!dejaVu.has(moi)&&!ls.get('tuto-'+moi);function tuto(n){if(!G(moi))return;pas=n;const q=quota(),h=heures()[moi]||0,j=G(moi).g=='j',f=blocs(moi).length,E=[
  [`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" stroke-dasharray="${2*Math.PI*52*Math.max(.04,Math.min(1,j?h/(q||1):1))} 400"/></svg><p><b>${String(h).replace('.',',')}</b>${j?'sur '+du(q):'heures'}</p></div>`,'Tes heures',`La page Accueil te montre ${j?`les heures que tu as prises et celles qu’on te demande : ${du(q)}`:'les heures que tu as prises'}. Tu y vois aussi avec qui tu travailles.`],
  [`<div class="demo"><span><b>20h</b>Luc<br>Tom<br><em>2 libres</em></span><i>${ic('plus')}</i></div>`,'Prendre une heure','Va dans Planning et choisis un jour. Touche le + sur une ou plusieurs heures, puis « Je prends » en bas. Les noms te disent qui y est déjà.'],
  [`<p class="geant">${avance()}<small>minutes avant</small></p>`,'Sois là en avance',`Arrive ${avance()} minutes avant le début de ta tranche, pour que la relève se fasse bien.`],
  [`<div class="list">${Object.values(base.contacts?.items||{}).filter(c=>!c.x).map(c=>`<a href="tel:${esc(c.t).replace(/ /g,'')}"><span><b>${esc(c.n)}</b><small>${esc(c.r)}</small></span><em>${esc(c.t)}</em></a>`).join('')}</div>`,'Un souci ? Appelle','Voici les responsables. Tu les retrouves toujours en bas de la page Accueil.']];
  const e=E[n];$('tuto').innerHTML=`<div class="ill">${e[0]}</div><div class="txt"><h1 id="tt" tabindex="-1">${e[1]}</h1><p>${e[2]}</p></div><div class="pts" role="img" aria-label="Étape ${n+1} sur ${E.length}">${E.map((_,i)=>`<i class="${i==n?'on':''}"></i>`).join('')}</div><div class="nav">${n?'<button data-t="-1">Retour</button>':'<button data-t="x">Passer</button>'}<button class="go" data-t="${n==E.length-1?'x':'1'}">${n==E.length-1?'C’est parti':'Suivant'}</button></div>`;
  if(!$('tuto').open)$('tuto').showModal();$('tt').focus()}
-$('tuto').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.t=='x'?$('tuto').close():tuto(pas+ +b.dataset.t)});
-$('tuto').addEventListener('close',()=>ls.set('tuto-'+moi,1));
+$('tuto').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.t=='x'?(vuTuto(),$('tuto').close()):tuto(pas+ +b.dataset.t)});
+for(const v of['cancel','close'])$('tuto').addEventListener(v,vuTuto);
 const copier=async(t)=>{try{await navigator.clipboard.writeText(t);toast('Copié. Tu peux coller dans WhatsApp.')}catch{toast('La copie a été refusée par le navigateur.')}};
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const d=b.dataset;
  if(d.a=='sel'){sel.has(d.k)?sel.delete(d.k):sel.add(d.k);const o=d.k.endsWith('|1')?d.k.slice(0,-1):d.k+'1';sel.delete(o);render()}
