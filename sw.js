@@ -1,5 +1,5 @@
 // Garde l'appli ouvrable sans réseau. Les données ne passent jamais par ici.
-const C='chaindion-13',F=['./','config.js','logo.png','icone-192.png','jspdf.js'];
+const C='chaindion-14',F=['./','config.js','logo.png','icone-192.png','jspdf.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('chaindion-')&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;
